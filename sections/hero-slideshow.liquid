@@ -1,0 +1,398 @@
+{% comment %}
+  Hero Slideshow Section
+  Renders a full-width slideshow using Horizon's existing slideshow infrastructure
+  with custom green-themed navigation (dots + arrows).
+{% endcomment %}
+
+{% if section.blocks.size > 1 %}
+  {% capture controls %}
+    {%- render 'slideshow-controls',
+      style: 'dots',
+      item_count: section.blocks.size,
+      show_arrows: false,
+      arrows_on_media: true,
+      controls_on_media: true,
+      pagination_position: 'center',
+      icon_style: section.settings.icons_style
+    -%}
+  {% endcapture %}
+{% endif %}
+
+{% capture slides %}
+  {% content_for 'blocks' %}
+{% endcapture %}
+
+{% liquid
+  assign slideshow_class = 'slideshow--content-on-media'
+  if section.blocks.size == 1
+    assign slideshow_class = slideshow_class | append: ' slideshow--single-media'
+  endif
+
+  assign show_arrows = true
+  if section.settings.icons_style == 'none' or section.blocks.size <= 1
+    assign show_arrows = false
+  endif
+%}
+
+<div
+  class="hero-slideshow spacing-style section section--full-width disable-section-top-offset"
+  style="{% render 'spacing-padding', settings: section.settings %}"
+>
+  <h2 class="visually-hidden">Slideshow</h2>
+  {% render 'slideshow',
+    class: slideshow_class,
+    controls: controls,
+    show_arrows: show_arrows,
+    icon_style: section.settings.icons_style,
+    icon_shape: 'circle',
+    autoplay: section.settings.autoplay,
+    autoplay_speed: section.settings.autoplay_speed,
+    slides: slides,
+    slide_count: section.blocks.size,
+    slide_size: 'auto'
+  %}
+</div>
+
+{% style %}
+  /* Slide height: 530px mobile, 580px desktop */
+  .shopify-section-{{ section.id }} slideshow-slides,
+  .shopify-section-{{ section.id }} slideshow-slide {
+    min-height: 530px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .shopify-section-{{ section.id }} slideshow-slides,
+    .shopify-section-{{ section.id }} slideshow-slide {
+      min-height: 580px;
+    }
+  }
+
+  /* Responsive gradient: mobile bottom-to-top (39% stop), desktop left-to-right */
+  .shopify-section-{{ section.id }} .overlay--gradient {
+    background: linear-gradient(to top, var(--overlay-color) 39%, var(--overlay-color--end));
+  }
+
+  @media screen and (min-width: 750px) {
+    .shopify-section-{{ section.id }} .overlay--gradient {
+      background: linear-gradient(to right, var(--overlay-color), var(--overlay-color--end));
+    }
+  }
+
+  /* Desktop heading: 60px/60px (override from block setting of 3.5rem/56px) */
+  .shopify-section-{{ section.id }} slideshow-slide h1 {
+    font-size: 3.75rem;
+    line-height: 1;
+  }
+
+  /* Desktop subheading letter-spacing: 2.4px */
+  .shopify-section-{{ section.id }} .slide__content p {
+    letter-spacing: 2.4px;
+  }
+
+  /* CTA button: rounded pill shape */
+  .shopify-section-{{ section.id }} .button-custom {
+    border-radius: 24px;
+    padding: 14px 32px;
+  }
+
+  /* Mobile overrides */
+  @media screen and (max-width: 749px) {
+    /* Content: bottom-center positioning */
+    .shopify-section-{{ section.id }} .slide__content .layout-panel-flex {
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Reduce slide padding on mobile */
+    .shopify-section-{{ section.id }} .slide__content.spacing-style {
+      padding-inline-start: 16px;
+      padding-inline-end: 16px;
+      padding-block-end: 24px;
+    }
+
+    /* Heading: 32px/36px */
+    .shopify-section-{{ section.id }} slideshow-slide h1 {
+      font-size: 2rem;
+      line-height: 36px;
+    }
+
+    /* Subheading: 12px/16px, centered, 1.8px letter-spacing */
+    .shopify-section-{{ section.id }} .slide__content p {
+      font-size: 0.75rem;
+      line-height: 16px;
+      letter-spacing: 1.8px;
+      text-align: center;
+    }
+
+    /* Button: adjusted padding */
+    .shopify-section-{{ section.id }} .button-custom {
+      padding: 14px 24px;
+    }
+  }
+{% endstyle %}
+
+{% stylesheet %}
+  /* ===== Hero Slideshow — Custom Dot Navigation ===== */
+  .hero-slideshow .slideshow-controls__dots {
+    gap: 7.5px;
+    padding: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .hero-slideshow slideshow-controls:has(.slideshow-controls__dots) {
+    mix-blend-mode: normal;
+  }
+
+  .hero-slideshow slideshow-component[autoplay] slideshow-controls {
+    mix-blend-mode: normal;
+  }
+
+  .hero-slideshow .slideshow-controls__dots button {
+    width: 8px;
+    height: 8px;
+    border-radius: 18px;
+    background: #FFFFFF;
+    border: 1px solid #27863A;
+    backdrop-filter: blur(4px);
+    margin: 0;
+    transition: width 0.3s ease;
+  }
+
+  .hero-slideshow .slideshow-controls__dots button::after {
+    display: none;
+  }
+
+  .hero-slideshow .slideshow-controls__dots button[aria-selected='true'] {
+    width: 64px;
+    position: relative;
+  }
+
+  .hero-slideshow .slideshow-controls__dots button[aria-selected='true']::after {
+    content: '';
+    display: block;
+    position: absolute;
+    width: 12px;
+    height: 6px;
+    border-radius: 18px;
+    background: #27863A;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .hero-slideshow .slideshow-controls__dots button {
+      width: 6px;
+      height: 6px;
+    }
+
+    .hero-slideshow .slideshow-controls__dots button[aria-selected='true'] {
+      width: 50px;
+    }
+
+    .hero-slideshow .slideshow-controls__dots button[aria-selected='true']::after {
+      width: 12px;
+      height: 4px;
+    }
+  }
+
+  /* ===== Hero Slideshow — Custom Arrow Buttons ===== */
+  .hero-slideshow slideshow-arrows {
+    mix-blend-mode: normal;
+  }
+
+  .hero-slideshow slideshow-arrows .slideshow-control {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    background: #FFFFFF;
+    border: 2px solid #27863A;
+    border-radius: 50%;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    opacity: 1;
+    color: #27863A;
+    aspect-ratio: auto;
+  }
+
+  .hero-slideshow slideshow-arrows .slideshow-control:hover {
+    opacity: 1;
+  }
+
+  .hero-slideshow slideshow-arrows .slideshow-control svg,
+  .hero-slideshow slideshow-arrows .slideshow-control .svg-wrapper {
+    width: 12px;
+    height: 12px;
+  }
+
+  .hero-slideshow slideshow-arrows .slideshow-control svg path {
+    fill: #27863A;
+    stroke: #27863A;
+  }
+
+  /* ===== Slideshow Controls Positioning ===== */
+  .hero-slideshow slideshow-controls[controls-on-media] {
+    bottom: 20px;
+    padding-block: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hero slideshow",
+  "class": "hero-slideshow-wrapper",
+  "blocks": [
+    {
+      "type": "_slide"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "select",
+      "id": "icons_style",
+      "label": "Arrow style",
+      "options": [
+        {
+          "value": "arrow",
+          "label": "Arrows"
+        },
+        {
+          "value": "chevron",
+          "label": "Chevrons"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "arrow"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-rotate slides",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Speed",
+      "min": 3,
+      "max": 7,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero slideshow",
+      "category": "Banners",
+      "blocks": {
+        "slide_1": {
+          "type": "_slide",
+          "settings": {
+            "content_direction": "column",
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 28,
+            "toggle_overlay": true,
+            "overlay_color": "#00000080",
+            "overlay_style": "gradient",
+            "gradient_direction": "to top",
+            "padding-inline-start": 72,
+            "padding-inline-end": 48,
+            "padding-block-start": 48,
+            "padding-block-end": 48
+          },
+          "blocks": {
+            "subheading": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Spring Collection 2026</p>",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "loose",
+                "case": "uppercase",
+                "text_color": "#FFFFFF",
+                "width": "fit-content"
+              }
+            },
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h1>Built for rain, wind and daily movement.</h1>",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "3.5rem",
+                "line_height": "tight",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "#FFFFFF",
+                "max_width": "narrow",
+                "width": "fit-content"
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop Spring Collection",
+                "link": "shopify://collections/all",
+                "style_class": "button-custom",
+                "custom_button_background": "#FFFFFF",
+                "custom_button_text": "#111111",
+                "custom_button_border": "#FFFFFF",
+                "width": "fit-content",
+                "width_mobile": "custom",
+                "custom_width_mobile": 100
+              }
+            }
+          },
+          "block_order": ["subheading", "heading", "button"]
+        }
+      },
+      "block_order": ["slide_1"]
+    }
+  ]
+}
+{% endschema %}
